@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Teacher Portal - Score Entry</title>
+    <style>
+        /* Optional: Makes it look nice */
+        body { font-family: sans-serif; padding: 20px; background: #f4f4f4; }
+        .entry-form { background: white; padding: 20px; border-radius: 8px; max-width: 400px; }
+        input { display: block; width: 100%; margin-bottom: 10px; padding: 8px; }
+        button { background: #27ae60; color: white; border: none; padding: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="entry-form">
+        <h3>Village Schools Malawi - Score Entry</h3>
+        <input type="text" id="name" placeholder="Student Full Name">
+        <input type="text" id="id" placeholder="Student ID">
+        <input type="number" id="score" placeholder="Score (0-100)">
+        <input type="text" id="subject" placeholder="Subject">
+        
+        <button onclick="submitScore()">Save to Google Sheets</button>
+    </div>
+
+    <script>
+        async function submitScore() {
+            // 1. Put your URL from the Google Apps Script deployment here
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbwiVR0tl_BmHCDKgMOchJJ0dyzwVFAZWEaY34WUN20gptTxE42JhA56auuMR-qI89oY/exec';
+            
+            // 2. This grabs the text you typed into the boxes
+            const studentData = {
+                studentName: document.getElementById('name').value,
+                studentID: document.getElementById('id').value,
+                score: document.getElementById('score').value,
+                subject: document.getElementById('subject').value
+            };
+
+            // 3. This sends the data over the internet to Google
+            try {
+                // We use 'mode: no-cors' sometimes if Google gives a security error
+                const response = await fetch(scriptURL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Added this to help with browser security
+                    cache: 'no-cache',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(studentData),
+                });
+                
+                alert("Score saved successfully to Malawi School Records!");
+                
+                // 4. Clears the boxes so you can enter the next student
+                document.getElementById('name').value = '';
+                document.getElementById('id').value = '';
+                document.getElementById('score').value = '';
+                document.getElementById('subject').value = '';
+                
+            } catch (error) {
+                console.error('Error!', error.message);
+                alert("Failed to save. Check your internet connection.");
+            }
+        }
+    </script>
+
+</body>
+</html>
